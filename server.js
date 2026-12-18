@@ -76,7 +76,13 @@ async function askClaude({ model, system, messages, max_tokens = 1200 }) {
     body: JSON.stringify({ model, max_tokens, system, messages })
   });
   const j = await r.json();
-  if (!r.ok) { console.error("Anthropic error", r.status, JSON.stringify(j)); throw new Error("The tutor could not answer right now. Try again in a few minutes."); }
+  if (!r.ok) {
+    console.error("Anthropic error", r.status, JSON.stringify(j));
+    const msg = (j.error && j.error.message) || "";
+    if (/credit balance|billing/i.test(msg)) throw new Error("The tutor has run out of credit. Tell Inno to top up the tutor.");
+    if (r.status === 401) throw new Error("The tutor's key is not working. Tell Inno.");
+    throw new Error("The tutor could not answer right now. Try again in a few minutes.");
+  }
   return (j.content || []).filter(b => b.type === "text").map(b => b.text).join("\n").trim();
 }
 
