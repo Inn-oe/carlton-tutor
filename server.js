@@ -1,6 +1,7 @@
 // Carlton's Computer Science tutor site
 // Env vars:
 //   ANTHROPIC_API_KEY  (required, set by Inno in Render — never put it in code)
+//   AI_ENABLED         (set to "true" to switch the AI tutor on; off by default)
 //   STUDENT_CODE       access code Carlton types once
 //   ADMIN_PASSWORD     Inno's password for /admin.html
 //   DATABASE_URL       Render Postgres (optional: without it, data is kept in memory)
@@ -68,7 +69,10 @@ async function countToday(table, where = "TRUE") {
 }
 
 // ---------- Claude ----------
+const AI_ON = process.env.AI_ENABLED === "true"; // AI is OFF unless AI_ENABLED=true is set in Render
+const AI_OFF_MSG = "The AI tutor is switched off for now. Ask Inno, or try again later.";
 async function askClaude({ model, system, messages, max_tokens = 1200 }) {
+  if (!AI_ON) { const e = new Error(AI_OFF_MSG); e.aiOff = true; throw e; }
   if (!KEY) throw new Error("The tutor is not switched on yet (no API key). Tell Inno.");
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -135,7 +139,9 @@ app.post("/api/submit", student, async (req, res) => {
 
     const w = loadWeeks().find(x => x.week === +week);
     let mark = "", feedback = "";
-    if (kind === "A question") {
+    if (!AI_ON) {
+      feedback = "Your work is saved. AI marking is switched off for now, so Inno will look at it.";
+    } else if (kind === "A question") {
       feedback = await askClaude({ model: CHAT_MODEL, system: TUTOR_RULES, messages: [{ role: "user", content: String(content) }] });
       feedback = feedback.replace(/^\[FLAG\]\s*/, "");
     } else {
