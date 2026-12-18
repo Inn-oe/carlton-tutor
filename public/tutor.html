@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask your tutor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+main{padding:24px 0 40px}
+.chat{display:flex;flex-direction:column;gap:12px;min-height:50vh}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.msg.me{align-self:flex-end;background:var(--tag);border-color:transparent}
+.msg.me p{white-space:pre-wrap}
+.msg .who{font-size:13px;font-weight:700;color:var(--soft)}
+.ask{position:sticky;bottom:0;background:var(--bg);padding:12px 0 16px;border-top:1px solid var(--line);margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button{background:transparent;color:var(--ink);border-color:var(--line);font-weight:400}
+@media(max-width:600px){.msg{max-width:100%}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><form class="card" id="gateform">
+  <h2>Welcome, Carlton</h2>
+  <p class="meta">Type the access code Inno gave you.</p>
+  <label for="gatecode">Access code</label>
+  <input type="text" id="gatecode" autocomplete="off" autocapitalize="off">
+  <div class="row"><button type="submit">Open</button></div>
+  <p class="err small" id="gatemsg"></p>
+</form></div>
+
+<header><div class="wrap">
+  <h1>Ask your tutor</h1>
+  <p>Ask anything about Computer Science or your lessons. Your tutor is Claude, an AI assistant. It gives hints first so you learn to solve things yourself.</p>
+  <nav class="topnav"><a href="/">My lessons</a><a href="/tutor" aria-current="page">Ask your tutor</a></nav>
+</div></header>
+
+<main><div class="wrap">
+  <div class="chat" id="chat" aria-live="polite">
+    <div class="msg"><div class="who">Tutor</div><p style="margin:.3em 0">Hi Carlton! I'm your Computer Science tutor. Ask me about Python, VB.NET, Java, pseudocode, flowcharts or anything in your lessons. You can paste your code and ask "why does this not work?"</p></div>
+  </div>
+  <div class="chips" id="chips">
+    <button>What is a variable?</button>
+    <button>Why does input() give a string?</button>
+    <button>Explain pseudocode with an example</button>
+    <button>Give me one more practice question</button>
+  </div>
+  <form class="ask" id="ask">
+    <label for="q">Your question</label>
+    <textarea id="q" rows="3" placeholder="Type your question or paste your code…"></textarea>
+    <div class="row"><button type="submit" id="send">Ask</button><button type="button" class="ghost" id="new">New chat</button><span class="small" id="stat" aria-live="polite"></span></div>
+  </form>
+</div></main>
+
+<script src="/common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+let history = CS.get("chat", []);
+
+function addMsg(role, text){
+  const d = document.createElement("div"); d.className = "msg" + (role === "user" ? " me" : "");
+  const who = document.createElement("div"); who.className = "who"; who.textContent = role === "user" ? "You" : "Tutor";
+  const body = document.createElement("div");
+  if (role === "user") { const p = document.createElement("p"); p.style.margin = ".3em 0"; p.textContent = text; body.appendChild(p); }
+  else CS.renderText(body, text);
+  d.append(who, body); $("chat").appendChild(d); d.scrollIntoView({ block: "end" });
+  return d;
+}
+history.forEach(m => addMsg(m.role, m.content));
+
+async function ask(text){
+  text = text.trim(); if(!text) return;
+  history.push({ role: "user", content: text }); addMsg("user", text);
+  $("q").value = ""; $("send").disabled = true; $("stat").className = "small"; $("stat").textContent = "Thinking…";
+  try {
+    const r = await CS.api("/api/chat", { messages: history.slice(-20) });
+    history.push({ role: "assistant", content: r.reply }); addMsg("assistant", r.reply);
+    $("stat").textContent = r.left <= 10 ? `${r.left} questions left today.` : "";
+  } catch(e) {
+    history.pop(); $("stat").className = "small err"; $("stat").textContent = e.message; $("q").value = text;
+  }
+  CS.set("chat", history.slice(-40)); $("send").disabled = false;
+}
+$("ask").addEventListener("submit", e => { e.preventDefault(); ask($("q").value); });
+$("q").addEventListener("keydown", e => { if(e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ask($("q").value); } });
+$("chips").addEventListener("click", e => { if(e.target.tagName === "BUTTON") ask(e.target.textContent); });
+$("new").addEventListener("click", () => { history = []; CS.set("chat", []); [...$("chat").children].slice(1).forEach(n => n.remove()); });
+CS.initGate();
+}
+</script>
+</body>
+</html>

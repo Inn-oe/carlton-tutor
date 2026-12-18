@@ -1,0 +1,205 @@
+[
+ {
+  "week": 1,
+  "lang": "Python",
+  "date": "Monday 21 December 2026",
+  "title": "Your first Python programs",
+  "lesson": [
+   [
+    "p",
+    "A <b>program</b> is a list of instructions that a computer follows, one by one, from top to bottom. The computer does exactly what you tell it. It cannot guess what you mean."
+   ],
+   [
+    "p",
+    "We write programs in a <b>programming language</b>. This year you will learn three: Python, VB.NET and Java. We start with Python because it is short and easy to read."
+   ],
+   [
+    "h",
+    "1. Showing things on the screen: print()"
+   ],
+   [
+    "p",
+    "<code>print()</code> shows text on the screen. Text goes inside quotation marks. Text in quotation marks is called a <b>string</b>."
+   ],
+   [
+    "code",
+    "print(\"Hello, Zimbabwe!\")\nprint(\"I am learning Python.\")"
+   ],
+   [
+    "p",
+    "Output:"
+   ],
+   [
+    "code",
+    "Hello, Zimbabwe!\nI am learning Python."
+   ],
+   [
+    "h",
+    "2. Notes for people: comments"
+   ],
+   [
+    "p",
+    "A line that starts with <code>#</code> is a <b>comment</b>. The computer ignores it. Use comments to explain your code."
+   ],
+   [
+    "code",
+    "# This program greets the class\nprint(\"Good morning, Form 3!\")"
+   ],
+   [
+    "h",
+    "3. Storing data: variables"
+   ],
+   [
+    "p",
+    "A <b>variable</b> is a named box in the computer's memory. You put a value in it with <code>=</code>. This is called <b>assignment</b>."
+   ],
+   [
+    "code",
+    "name = \"Tendai\"\nage = 15\nfees = 120.50\nprint(name)\nprint(age)\nprint(\"School fees: $\", fees)"
+   ],
+   [
+    "key",
+    "<b>Data types.</b> <code>\"Tendai\"</code> is a <b>string</b> (text). <code>15</code> is an <b>integer</b> (whole number). <code>120.50</code> is a <b>real</b> number (it has a decimal point). In Python a real number is called a <code>float</code>."
+   ],
+   [
+    "p",
+    "Variable name rules: no spaces (use <code>total_marks</code>), do not start with a number, and choose names that explain the value."
+   ],
+   [
+    "h",
+    "4. Getting data from the user: input()"
+   ],
+   [
+    "p",
+    "<code>input()</code> waits for the user to type something and press Enter. What they type is saved in a variable."
+   ],
+   [
+    "code",
+    "name = input(\"Enter your name: \")\nprint(\"Hello\", name)"
+   ],
+   [
+    "p",
+    "<code>input()</code> always gives you a <b>string</b>, even if the user types a number. To do maths, change it to a number with <code>int()</code> or <code>float()</code>."
+   ],
+   [
+    "code",
+    "mark1 = int(input(\"Enter mark 1: \"))\nmark2 = int(input(\"Enter mark 2: \"))\ntotal = mark1 + mark2\nprint(\"Total:\", total)"
+   ],
+   [
+    "h",
+    "5. The same idea in pseudocode"
+   ],
+   [
+    "p",
+    "In ZIMSEC exams you also write <b>pseudocode</b>: steps written in simple, code-like English. Here is the marks program again:"
+   ],
+   [
+    "code",
+    "INPUT mark1\nINPUT mark2\ntotal ← mark1 + mark2\nOUTPUT total"
+   ],
+   [
+    "key",
+    "<b>Remember:</b> INPUT → PROCESS → OUTPUT. Almost every program takes data in, works on it, and shows a result."
+   ]
+  ],
+  "tasks": [
+   [
+    "Easy",
+    "Write a program that prints your full name on one line and your school on the next line."
+   ],
+   [
+    "Easy",
+    "Make a variable called <code>age</code> and give it your age. Print the sentence <code>I am 15 years old</code> using the variable (not by typing 15 inside the quotation marks)."
+   ],
+   [
+    "Medium",
+    "Ask the user for their name and their favourite subject with <code>input()</code>. Print one sentence that uses both, for example <code>Carlton likes Computer Science</code>."
+   ],
+   [
+    "Medium",
+    "Ask the user for two whole numbers. Print their total and their difference."
+   ],
+   [
+    "Medium",
+    "Find and fix the 3 mistakes in this code, then explain each one in one short sentence:<pre>Print(\"Hello)\nmy name = \"Rudo\"\nprint(\"My name is\" my name)</pre>"
+   ],
+   [
+    "Pseudocode",
+    "Write pseudocode (INPUT, OUTPUT, ←) for task 4."
+   ],
+   [
+    "Challenge",
+    "<b>Tuckshop receipt.</b> Ask for the item name, the price of one item (it can have cents, so use <code>float()</code>) and how many the customer wants. Print the item name, the quantity and the total cost, for example <code>3 x Bread = $4.50</code>."
+   ]
+  ],
+  "quiz": [
+   [
+    "What does print() do?",
+    [
+     "Saves a file",
+     "Shows something on the screen",
+     "Gets typed data from the user",
+     "Stops the program"
+    ],
+    1,
+    "print() shows text or values on the screen."
+   ],
+   [
+    "Which of these is a string?",
+    [
+     "15",
+     "120.5",
+     "\"Harare\"",
+     "x"
+    ],
+    2,
+    "Text inside quotation marks is a string."
+   ],
+   [
+    "What data type does input() always give you?",
+    [
+     "Integer",
+     "Real (float)",
+     "String",
+     "Boolean"
+    ],
+    2,
+    "input() always gives a string. Use int() or float() to change it to a number."
+   ],
+   [
+    "Which variable name is allowed in Python?",
+    [
+     "total marks",
+     "2marks",
+     "total_marks",
+     "total-marks"
+    ],
+    2,
+    "No spaces, no dashes, and it cannot start with a number. The underscore is fine."
+   ],
+   [
+    "What is the output of this code?\nx = 4\ny = 6\nprint(x + y)",
+    [
+     "x + y",
+     "46",
+     "10",
+     "4 + 6"
+    ],
+    2,
+    "x and y are integers, so + adds them: 4 + 6 = 10."
+   ],
+   [
+    "What does the computer do with a line that starts with #?",
+    [
+     "Prints it",
+     "Ignores it",
+     "Saves it",
+     "Shows an error"
+    ],
+    1,
+    "Lines starting with # are comments for people. The computer ignores them."
+   ]
+  ],
+  "release": "2026-12-21"
+ }
+]

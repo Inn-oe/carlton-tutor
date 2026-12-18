@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carlton's Computer Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+.langs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-bottom:18px}
+.lang{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 14px;border:2px solid transparent}
+.lang.on{border-color:var(--yel);background:rgba(242,194,48,.14)}
+.lang b{display:block;font-size:18px}.lang span{font-size:14px;color:#cfe2d8}
+.weeks{display:flex;gap:8px;overflow-x:auto;padding:0 0 14px}
+.weeks button{flex:none;background:transparent;border-color:rgba(255,255,255,.35)}
+.weeks button[aria-current=true]{background:var(--yel);border-color:var(--yel);color:#14221c}
+.bar{height:10px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--yel);width:0}
+main{padding:28px 0 50px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:26px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.key{background:light-dark(#fff6d6,#2c2610);border-left:5px solid var(--yel);padding:10px 14px;border-radius:8px;margin:1em 0}
+.tasks{list-style:none;padding:0;margin:0}
+.tasks li{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px}
+.tasks input{width:24px;height:24px;margin-top:3px;accent-color:var(--green)}
+.lvl{font-size:13px;font-weight:700;color:var(--tagink);background:var(--tag);border-radius:6px;padding:1px 8px;margin-left:6px}
+.tasks li.done p{text-decoration:line-through;color:var(--soft)}
+.side{display:grid;gap:22px}
+#out{min-height:90px;white-space:pre-wrap}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q p{margin:0 0 6px;font-weight:700}
+.q label{font-weight:400;display:flex;gap:8px;align-items:center;margin:4px 0;min-height:36px;cursor:pointer}
+.q input{width:20px;height:20px;accent-color:var(--green)}
+.fb{font-size:15px;margin-top:4px}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.score{font-size:28px;font-weight:700}
+.result{border:2px solid var(--green);border-radius:12px;padding:14px;margin-top:14px;background:var(--code)}
+.result .mk{font-size:26px;font-weight:700;color:var(--tagink)}
+.hist details{border-top:1px solid var(--line);padding:10px 0}
+.hist summary{cursor:pointer;font-weight:700;min-height:36px}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gate"><form class="card" id="gateform">
+  <h2>Welcome, Carlton</h2>
+  <p class="meta">Type the access code Inno gave you. You only do this once on this laptop.</p>
+  <label for="gatecode">Access code</label>
+  <input type="text" id="gatecode" autocomplete="off" autocapitalize="off">
+  <div class="row"><button type="submit">Open my dashboard</button></div>
+  <p class="err small" id="gatemsg"></p>
+</form></div>
+
+<header>
+  <div class="wrap">
+    <h1>Carlton's Computer Science</h1>
+    <p>O-Level programming, one small step every week. A new lesson comes every Monday. Read it, do the tasks, then submit your work here. Your tutor marks it straight away.</p>
+    <nav class="topnav"><a href="/" aria-current="page">My lessons</a><a href="/tutor">Ask your tutor</a></nav>
+    <div class="langs">
+      <div class="lang" data-l="Python"><b>1. Python</b><span>Weeks 1–6</span></div>
+      <div class="lang" data-l="VB.NET"><b>2. VB.NET</b><span>Weeks 7–12</span></div>
+      <div class="lang" data-l="Java"><b>3. Java</b><span>Weeks 13–18</span></div>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <p id="progtxt" style="font-size:14px;margin-bottom:12px"></p>
+    <nav class="weeks" id="weeks" aria-label="Weeks"></nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap grid">
+  <section>
+    <div class="card" id="lesson"><p class="meta">Loading this week's lesson…</p></div>
+    <div class="card" style="margin-top:22px">
+      <h2>This week's tasks</h2>
+      <p class="meta">Do them in order. Tick each one when it works. Then type your answers in the "Submit your work" box.</p>
+      <ul class="tasks" id="tasks"></ul>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="card" id="send">
+      <h2>Submit your work</h2>
+      <p class="meta">Write "Task 1:", then your code or answer, then "Task 2:" and so on. Press Submit. Your tutor marks it and explains your mistakes.</p>
+      <label for="kind">What are you sending?</label>
+      <select id="kind">
+        <option>Weekly answers</option>
+        <option>Test answers</option>
+        <option>A question</option>
+      </select>
+      <label for="msg">Your work</label>
+      <textarea id="msg" rows="10" class="code" spellcheck="false" placeholder="Task 1:&#10;print(&quot;Carlton Chikukwa&quot;)&#10;print(&quot;My school&quot;)&#10;&#10;Task 2:&#10;..."></textarea>
+      <div class="row"><button id="submit">Submit to my tutor</button><span class="small" id="sstat" aria-live="polite"></span></div>
+      <div id="result"></div>
+    </div>
+
+    <div class="card">
+      <h2>Try Python here</h2>
+      <p class="meta">Type code and press Run. If your program uses <code>input()</code>, put the answers in the second box, one per line.</p>
+      <label for="code">Your code</label>
+      <textarea id="code" class="code" rows="8" spellcheck="false">name = input("What is your name? ")
+print("Hello", name)
+print("Welcome to Python!")</textarea>
+      <label for="stdin">Answers for input() (one per line)</label>
+      <textarea id="stdin" class="code" rows="2" spellcheck="false">Carlton</textarea>
+      <div class="row"><button id="run">▶ Run</button><button class="ghost" id="clear">Clear</button><span class="small" id="pystat"></span></div>
+      <pre id="out" aria-live="polite"></pre>
+      <p class="small">On your laptop you can also install Python from python.org. For VB.NET and Java, onlinegdb.com works in the browser.</p>
+    </div>
+
+    <div class="card">
+      <h2>Quick quiz</h2>
+      <p class="meta">This quiz marks itself. Your score is added to your work when you submit.</p>
+      <div id="quiz"></div>
+      <div class="row"><button id="mark">Mark my quiz</button><span class="score" id="score"></span></div>
+    </div>
+
+    <div class="card hist">
+      <h2>My marked work</h2>
+      <div id="hist"><p class="small">Nothing marked yet.</p></div>
+    </div>
+  </aside>
+</div>
+</main>
+
+<script src="/common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const { get, set, esc, api, renderText } = CS;
+let WEEKS = [], cur = 1;
+const TOTAL = 18;
+
+function progress(){
+  let done = 0, all = 0;
+  WEEKS.forEach(w => { all += w.tasks.length; done += get("tasks"+w.week, []).filter(Boolean).length; });
+  const weeksDone = WEEKS.filter(w => get("tasks"+w.week, []).filter(Boolean).length === w.tasks.length).length;
+  $("prog").style.width = (weeksDone / TOTAL * 100) + "%";
+  $("progtxt").textContent = `Weeks finished: ${weeksDone} of ${TOTAL}  ·  Tasks ticked: ${done} of ${all} so far`;
+}
+
+function render(){
+  const w = WEEKS.find(x => x.week === cur); if(!w) return;
+  document.querySelectorAll(".lang").forEach(l => l.classList.toggle("on", l.dataset.l === w.lang));
+  const blocks = w.lesson.map(([t, c]) =>
+    t === "p" ? `<p>${c}</p>` : t === "h" ? `<h3>${c}</h3>` : t === "key" ? `<div class="key">${c}</div>` :
+    `<pre><code>${esc(c)}</code></pre>`).join("");
+  $("lesson").innerHTML = `<p class="meta">Week ${w.week} · ${esc(w.lang)} · ${esc(w.date)}</p><h2>${esc(w.title)}</h2>${blocks}`;
+  const ticks = get("tasks"+w.week, []);
+  $("tasks").innerHTML = w.tasks.map(([lvl, txt], i) =>
+    `<li class="${ticks[i] ? "done" : ""}"><input type="checkbox" id="t${i}" data-i="${i}" ${ticks[i] ? "checked" : ""} aria-label="Task ${i+1} done"><div><b>Task ${i+1}</b><span class="lvl">${esc(lvl)}</span><p style="margin:.3em 0 0">${txt}</p></div></li>`).join("");
+  const ans = get("quiz"+w.week, {});
+  $("quiz").innerHTML = (w.quiz || []).map(([q, opts], i) =>
+    `<div class="q"><p>${i+1}. ${esc(q).split("\n").map((l, k) => k ? `<code>${l}</code>` : l).join("<br>")}</p>` +
+    opts.map((o, j) => `<label><input type="radio" name="q${i}" value="${j}" ${ans[i]===j ? "checked" : ""}> ${esc(o)}</label>`).join("") +
+    `<div class="fb" id="fb${i}"></div></div>`).join("") || `<p class="small">No quiz this week.</p>`;
+  $("score").textContent = "";
+  $("weeks").innerHTML = WEEKS.map(x => `<button data-w="${x.week}" aria-current="${x.week===cur}">${x.test ? "Test " : "Week "}${x.week}</button>`).join("");
+  if (w.test) $("kind").value = "Test answers";
+  progress();
+}
+
+async function loadHist(){
+  try {
+    const rows = await api("/api/submissions");
+    if(!rows.length) return;
+    $("hist").innerHTML = "";
+    rows.forEach(r => {
+      const d = document.createElement("details");
+      const s = document.createElement("summary");
+      s.textContent = `Week ${r.week} · ${r.kind}${r.mark ? " · " + r.mark : ""} · ${new Date(r.created_at).toLocaleDateString()}`;
+      const body = document.createElement("div"); renderText(body, r.feedback || "");
+      d.append(s, body); $("hist").appendChild(d);
+    });
+  } catch(e) {}
+}
+
+$("weeks").addEventListener("click", e => {
+  const b = e.target.closest("button[data-w]"); if(!b) return;
+  cur = +b.dataset.w; set("week", cur); render(); window.scrollTo({top:0});
+});
+$("tasks").addEventListener("change", e => {
+  const i = +e.target.dataset.i; const t = get("tasks"+cur, []); t[i] = e.target.checked;
+  set("tasks"+cur, t); e.target.closest("li").classList.toggle("done", e.target.checked); progress();
+});
+$("quiz").addEventListener("change", e => {
+  if(e.target.type !== "radio") return;
+  const a = get("quiz"+cur, {}); a[+e.target.name.slice(1)] = +e.target.value; set("quiz"+cur, a);
+});
+$("mark").addEventListener("click", () => {
+  const w = WEEKS.find(x => x.week === cur); const a = get("quiz"+cur, {}); let s = 0;
+  (w.quiz || []).forEach(([, , right, why], i) => {
+    const fb = $("fb"+i);
+    if(a[i] === undefined){ fb.className = "fb bad"; fb.textContent = "Not answered yet."; return; }
+    if(a[i] === right){ s++; fb.className = "fb ok"; fb.textContent = "✓ Correct. " + why; }
+    else { fb.className = "fb bad"; fb.textContent = "✗ Not quite. " + why; }
+  });
+  $("score").textContent = `${s} / ${w.quiz.length}`;
+  const sc = get("scores", {}); sc[cur] = `${s}/${w.quiz.length}`; set("scores", sc);
+});
+$("msg").addEventListener("input", () => set("draft"+cur, $("msg").value));
+$("submit").addEventListener("click", async () => {
+  const btn = $("submit"); btn.disabled = true; $("sstat").className = "small"; $("sstat").textContent = "Your tutor is marking… (about 20 seconds)"; $("result").textContent = "";
+  try {
+    const r = await api("/api/submit", { week: cur, kind: $("kind").value, content: $("msg").value, quizScore: get("scores", {})[cur] || "" });
+    const box = document.createElement("div"); box.className = "result";
+    if (r.mark) { const m = document.createElement("div"); m.className = "mk"; m.textContent = "Mark: " + r.mark; box.appendChild(m); }
+    const fb = document.createElement("div"); renderText(fb, (r.feedback || "").replace(/^Mark:.*\n?/i, "")); box.appendChild(fb);
+    $("result").appendChild(box);
+    $("sstat").className = "small okc"; $("sstat").textContent = "Sent and marked. Inno can see it too.";
+    $("msg").value = ""; set("draft"+cur, ""); loadHist();
+  } catch(e) { $("sstat").className = "small err"; $("sstat").textContent = e.message + " Your work is still in the box."; }
+  btn.disabled = false;
+});
+
+// Python runner (loads only when Run is pressed)
+let py = null, loading = null;
+async function getPy(){
+  if(py) return py;
+  if(!loading){
+    $("pystat").textContent = "Loading Python… (first time takes about 20 seconds)";
+    loading = new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+      s.onload = async () => { try{ res(await loadPyodide()); }catch(e){ rej(e); } };
+      s.onerror = () => rej(new Error("Could not load Python. Check your internet."));
+      document.body.appendChild(s);
+    });
+  }
+  py = await loading; $("pystat").textContent = "Python ready."; return py;
+}
+$("run").addEventListener("click", async () => {
+  const out = $("out"); out.textContent = "";
+  let p;
+  try{ p = await getPy(); }catch(e){ out.textContent = e.message; $("pystat").textContent = ""; loading = null; return; }
+  const lines = $("stdin").value.split("\n");
+  p.setStdin({ stdin: () => { const l = lines.shift(); if(l === undefined) throw new Error("Your program asked for more input. Add another line in the answers box."); out.textContent += l + "\n"; return l; } });
+  p.setStdout({ batched: s => { out.textContent += s + "\n"; } });
+  p.setStderr({ batched: s => { out.textContent += s + "\n"; } });
+  try{ await p.runPythonAsync($("code").value); }
+  catch(e){ const m = String(e.message || e).trim().split("\n"); out.textContent += "\nError: " + m.slice(-1)[0] + "\nRead the error, find the line, fix it and run again."; }
+  set("code", $("code").value);
+});
+$("clear").addEventListener("click", () => { $("out").textContent = ""; });
+const savedCode = get("code", null); if(savedCode) $("code").value = savedCode;
+
+fetch("/weeks.json").then(r => r.json()).then(w => {
+  WEEKS = w; cur = get("week", w[w.length-1].week);
+  if(!w.find(x => x.week === cur)) cur = w[w.length-1].week;
+  render(); $("msg").value = get("draft"+cur, "");
+});
+CS.initGate(loadHist);
+}
+</script>
+</body>
+</html>

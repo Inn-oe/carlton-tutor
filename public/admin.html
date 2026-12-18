@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Carlton's progress (Inno)</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+main{padding:24px 0 40px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button[aria-pressed=false]{background:transparent;color:var(--ink);border-color:var(--line)}
+.item{border-top:1px solid var(--line);padding:12px 0}
+.item h3{margin:0 0 4px;font-size:18px}
+.flag{background:var(--bad);color:#fff;border-radius:6px;padding:1px 8px;font-size:13px;font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+pre{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Carlton's progress</h1><p>Only for Inno. Submissions, marks and tutor chats.</p></div></header>
+<main><div class="wrap">
+  <form class="card" id="login" style="max-width:420px">
+    <label for="pw">Admin password</label>
+    <input type="password" id="pw" autocomplete="current-password">
+    <div class="row"><button type="submit">Show progress</button></div>
+    <p class="err small" id="lmsg"></p>
+  </form>
+  <div id="data" hidden>
+    <div class="tabs"><button id="ts" aria-pressed="true">Submitted work</button><button id="tc" aria-pressed="false">Tutor chats</button><button class="ghost" id="reload">Refresh</button></div>
+    <p id="sum" class="meta"></p>
+    <div class="card" id="subs"></div>
+    <div class="card" id="chats" hidden></div>
+  </div>
+</div></main>
+<script src="/common.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+let pw = sessionStorage.getItem("cs_admin") || "";
+async function load(){
+  const r = await fetch("/api/admin", { headers: { "x-admin": pw } });
+  if(!r.ok){ $("lmsg").textContent = "Wrong password."; return; }
+  sessionStorage.setItem("cs_admin", pw);
+  const { submissions, chats } = await r.json();
+  $("login").hidden = true; $("data").hidden = false;
+  const marked = submissions.filter(s => s.mark);
+  const flags = chats.filter(c => c.flagged && c.role === "user").length;
+  $("sum").textContent = `${submissions.length} submissions · ${marked.length} marked · ${chats.filter(c => c.role==="user").length} questions asked` + (flags ? ` · ${flags} flagged message(s) — please check` : "");
+  $("subs").innerHTML = submissions.length ? "" : "<p class='small'>Nothing submitted yet.</p>";
+  submissions.forEach(s => {
+    const d = document.createElement("div"); d.className = "item";
+    const h = document.createElement("h3"); h.textContent = `Week ${s.week} · ${s.kind}${s.mark ? " · " + s.mark : ""}${s.quiz_score ? " · quiz " + s.quiz_score : ""}`;
+    const t = document.createElement("p"); t.className = "small"; t.textContent = new Date(s.created_at).toLocaleString();
+    const cols = document.createElement("div"); cols.className = "cols";
+    const a = document.createElement("div"); a.innerHTML = "<b>His work</b>"; const pre = document.createElement("pre"); pre.textContent = s.content; a.appendChild(pre);
+    const b = document.createElement("div"); b.innerHTML = "<b>Tutor feedback</b>"; const fb = document.createElement("div"); CS.renderText(fb, s.feedback || ""); b.appendChild(fb);
+    cols.append(a, b); d.append(h, t, cols); $("subs").appendChild(d);
+  });
+  $("chats").innerHTML = chats.length ? "" : "<p class='small'>No questions yet.</p>";
+  chats.slice().reverse().forEach(c => {
+    const d = document.createElement("div"); d.className = "item";
+    const h = document.createElement("p"); h.className = "small";
+    h.textContent = `${c.role === "user" ? "Carlton" : "Tutor"} · ${new Date(c.created_at).toLocaleString()} `;
+    if(c.flagged){ const f = document.createElement("span"); f.className = "flag"; f.textContent = "Flagged"; h.appendChild(f); }
+    const body = document.createElement("div"); CS.renderText(body, c.content);
+    d.append(h, body); $("chats").appendChild(d);
+  });
+}
+$("login").addEventListener("submit", e => { e.preventDefault(); pw = $("pw").value; load(); });
+$("ts").addEventListener("click", () => { $("subs").hidden = false; $("chats").hidden = true; $("ts").setAttribute("aria-pressed","true"); $("tc").setAttribute("aria-pressed","false"); });
+$("tc").addEventListener("click", () => { $("subs").hidden = true; $("chats").hidden = false; $("tc").setAttribute("aria-pressed","true"); $("ts").setAttribute("aria-pressed","false"); });
+$("reload").addEventListener("click", load);
+if(pw) load();
+}
+</script>
+</body>
+</html>
